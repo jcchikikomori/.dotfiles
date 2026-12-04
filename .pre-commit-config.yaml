@@ -31,4 +31,4 @@ repos:
     hooks:
     -   id: shellcheck
         args: ["-s", "sh"]
-        files: ^linux/systems/\.local/bin/org\.jcchikikomori\.dotfiles/bin/dotfiles-lib-output$
+        files: ^linux/systems/\.local/bin/org\.jcchikikomori\.dotfiles/bin/dotfiles-lib-(output|container)$

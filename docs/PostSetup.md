@@ -6,7 +6,7 @@ Here's some items below:
 
 |Command|Description|Remarks|
 |----|-----|-------|
-|dotfiles-homebrew|Homebrew installer ([brew.sh](https://brew.sh))|
+|dotfiles-homebrew|Homebrew installer ([brew.sh](https://brew.sh)); skipped inside containers by default|
 |dotfiles-ruby|Ruby version Manager using `rbenv`|Currently unstable; Requires more testing on some devices & Linux distros|
 |dotfiles-python|Python version Manager using `pyenv`||
 |dotfiles-nodejs|NodeJS version Manager using `nvm`||

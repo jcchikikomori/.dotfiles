@@ -24,6 +24,12 @@
 # if [ "$RUBY_INSTALL_METHOD" = "homebrew" ] && command -v dotfiles-ruby >/dev/null 2>&1; then
 #   eval "$(dotfiles-ruby cc-env)"
 # fi
+#
+# Linuxbrew is skipped automatically inside containers. To override, set
+# DOTFILES_ALLOW_HOMEBREW_IN_CONTAINER=1 in the container's environment, e.g.
+# `distrobox create --env DOTFILES_ALLOW_HOMEBREW_IN_CONTAINER=1`. Setting it
+# here in ~/.profile.local is too late: ~/.profile.local is sourced after the
+# Linuxbrew block in ~/.profile.
 
 # Specific homebrew profiles (old implementation, for PHP)
 # Note: Ensure to execute this to the last order/sequence of the .profile.local
