@@ -65,12 +65,25 @@ export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 
-# Linuxbrew/Homebrew
-if [ -x "/home/linuxbrew/.linuxbrew/bin/brew" ]; then
-    eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-else
-    echo "Warning: Homebrew is not installed or not executable at /home/linuxbrew/.linuxbrew/bin/brew" >&2
+# Linuxbrew is shared through the bind-mounted HOME in Distrobox/Podman;
+# loading the host installation would put host binaries on the container PATH.
+_DOTFILES_LINUXBREW_GUARD_PATH="${HOME:-}/.local/bin/org.jcchikikomori.dotfiles/bin/dotfiles-lib-container"
+_DOTFILES_LINUXBREW_IN_CONTAINER=0
+if [ -r "$_DOTFILES_LINUXBREW_GUARD_PATH" ]; then
+    . "$_DOTFILES_LINUXBREW_GUARD_PATH"
+    if dfc_in_container; then
+        _DOTFILES_LINUXBREW_IN_CONTAINER=1
+        dfc_strip_homebrew_path
+    fi
 fi
+if [ "$_DOTFILES_LINUXBREW_IN_CONTAINER" -eq 0 ]; then
+    if [ -x "/home/linuxbrew/.linuxbrew/bin/brew" ]; then
+        eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+    else
+        echo "Warning: Homebrew is not installed or not executable at /home/linuxbrew/.linuxbrew/bin/brew" >&2
+    fi
+fi
+unset _DOTFILES_LINUXBREW_GUARD_PATH _DOTFILES_LINUXBREW_IN_CONTAINER
 
 # phpenv
 # export PHPENV_ROOT="$HOME/.phpenv"

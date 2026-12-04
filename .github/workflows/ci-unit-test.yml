@@ -34,6 +34,34 @@ jobs:
         run: |
           sh scripts/tests/output-lib-fixtures.sh
 
+  container-detect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install container-detect test deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck util-linux
+      - name: Validate container guard and fixture syntax
+        run: |
+          BIN=linux/systems/.local/bin/org.jcchikikomori.dotfiles/bin
+          dash -n "$BIN/dotfiles-lib-container"
+          bash --posix -n "$BIN/dotfiles-lib-container"
+          sh -n "$BIN/dotfiles-lib-container"
+          sh -n scripts/tests/container-detect-fixtures.sh
+          sh -n linux/systems/.profile
+          sh -n linux/bash/.bashrc.d/03-dev
+          sh -n "$BIN/dotfiles-homebrew"
+          sh -n "$BIN/dotfiles-ruby"
+          sh -n "$BIN/dotfiles-php"
+      - name: Run container-detect fixtures
+        env:
+          CI: true
+        run: |
+          sh scripts/tests/container-detect-fixtures.sh
+
   output-lib-arch:
     runs-on: ubuntu-latest
     container: archlinux:latest
