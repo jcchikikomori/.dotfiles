@@ -50,11 +50,28 @@ run_step() {
   return "$?"
 }
 
-# Setting default locale
-# TODO(#267): loadkeys/localectl need a console and systemd, neither of which
-# exists in the Arch CI container. Tolerated for now; the WSL path already skips
-# loadkeys and this should gain the same guard.
-run_step "Setting keyboard + locale" df_run_soft_priv sudo sh -c "loadkeys us && sed -i '/^# *en_US.UTF-8 UTF-8/s/^# *//' /etc/locale.gen && locale-gen en_US.UTF-8 && localectl set-locale LANG=en_US.UTF-8" || df_warn "locale setup failed/skipped"
+# Locale generation is required even in headless containers. Keep it separate
+# from keyboard and systemd-dependent configuration so those optional commands
+# cannot prevent the locale from being generated.
+run_step "Configuring locale" df_run_priv sudo sed -i '/^# *en_US.UTF-8 UTF-8/s/^# *//' /etc/locale.gen || df_fail "Failed locale.gen update"
+run_step "Generating locale" df_run_priv sudo locale-gen || df_fail "Failed locale generation"
+
+# loadkeys requires an installed keyboard map and a virtual console.
+if [ -f /proc/version ] && grep -qi microsoft /proc/version; then
+  df_info "WSL detected: Skipping loadkeys (not supported in WSL)."
+elif command -v loadkeys >/dev/null 2>&1 && [ -c /dev/tty0 ]; then
+  run_step "Setting keyboard layout" df_run_priv sudo loadkeys us || df_fail "Failed to set keyboard layout"
+else
+  df_info "No virtual console or loadkeys command available: skipping keyboard layout."
+fi
+
+# localectl requires a running systemd instance, which is not present in
+# headless containers.
+if command -v localectl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
+  run_step "Setting system locale" df_run_priv sudo localectl set-locale LANG=en_US.UTF-8 || df_fail "Failed to set system locale"
+else
+  df_info "systemd is not running: skipping localectl set-locale."
+fi
 
 # Install essentials
 pacman_install "-Syyu --noconfirm --noprogressbar" nano htop iftop mtr dkms lz4 bash-completion base-devel pacman-contrib git zsh unzip

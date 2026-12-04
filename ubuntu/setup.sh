@@ -62,9 +62,7 @@ run_step "Installing core packages" df_run_priv sudo apt-get install -y stow vim
 # - vim-gtk3 = gvim
 # - xvfb = X virtual framebuffer (Camoufox MCP / headless browser automation)
 # - podman-compose = compose-compatible wrapper for podman
-# TODO(#267): "vi" and "openssh" are pacman package names; Ubuntu needs
-# vim-tiny and openssh-client. Tolerated for now; the failure is still printed.
-run_step "Installing additional essentials" df_run_soft_priv sudo apt-get install -y python3 zip vim openssh-client xclip xsel ncdu wget vim-gtk3 xvfb podman-compose || df_warn "additional essential package install failed/skipped"
+run_step "Installing additional essentials" df_run_priv sudo apt-get install -y python3 zip vim openssh-client xclip xsel ncdu wget vim-gtk3 xvfb podman-compose || df_fail "Failed additional essential package install"
 
 # Installing additional packages (for building others such as pyenv)
 run_step "Installing build dependencies" df_run_priv sudo apt-get install -y libssl-dev zlib1g-dev libbz2-dev libreadline-dev libsqlite3-dev libncursesw5-dev xz-utils tk-dev libxml2-dev libxmlsec1-dev libffi-dev liblzma-dev || df_fail "Failed build dependency install"

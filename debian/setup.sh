@@ -81,10 +81,7 @@ fi
 
 # Init setup
 run_step "Updating apt index" run_with_priv apt update || df_fail "Failed apt update"
-# TODO(#267): software-properties-common is Ubuntu-centric and is not locatable
-# on the Debian CI image. Tolerated for now so the run continues; the failure is
-# still printed with its log path. Restore df_fail once the package list is fixed.
-run_step "Installing apt transport deps" run_with_priv_soft apt install -y apt-transport-https ca-certificates curl software-properties-common || df_warn "apt transport dependencies install failed/skipped"
+run_step "Installing apt transport deps" run_with_priv apt install -y apt-transport-https ca-certificates curl || df_fail "Failed apt transport dependencies install"
 
 # Install kbd for loadkeys (console keyboard layout)
 # Install gnupg for gpgconf and gpg-connect-agent commands

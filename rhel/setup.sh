@@ -73,9 +73,25 @@ else
 fi
 
 # Python
-# TODO(#267): the dnf transaction fails to resolve on Fedora CI; tc-devel looks
-# like a typo for tk-devel. Tolerated for now; the failure is still printed.
-run_step "Installing Python runtime/deps" df_run_soft_priv sudo dnf install -y python2 python3 libssh-devel libgcrypt libgcrypt-devel tk-devel tc-devel || df_warn "Python runtime/deps install failed/skipped"
+python_runtime_packages_for_distro() {
+  case "$1:$2" in
+    rhel:8|rhel:8.*)
+      printf '%s\n' "python2 python3 libssh-devel libgcrypt libgcrypt-devel tk-devel"
+      ;;
+    *)
+      printf '%s\n' "python3 libssh-devel libgcrypt libgcrypt-devel tk-devel"
+      ;;
+  esac
+}
+
+if [ -r /etc/os-release ]; then
+  # shellcheck source=/dev/null
+  . /etc/os-release
+fi
+PYTHON_RUNTIME_PACKAGES=$(python_runtime_packages_for_distro "${ID:-}" "${VERSION_ID:-}")
+# The package list is a space-separated set of dnf arguments.
+# shellcheck disable=SC2086
+run_step "Installing Python runtime/deps" df_run_priv sudo dnf install -y $PYTHON_RUNTIME_PACKAGES || df_fail "Failed to install Python runtime/deps"
 run_step "Installing Python build deps" df_run_priv sudo dnf install -y bzip2-devel ncurses-devel libffi-devel readline-devel openssl-devel xz-devel libuuid-devel gdbm-libs libnsl2 || df_fail "Failed to install Python build deps"
 run_step "Installing Python tooling" df_run_priv sudo dnf install -y python3-tmuxp python3-packaging python3-pip python3-virtualenv || df_fail "Failed to install Python tooling"
 
