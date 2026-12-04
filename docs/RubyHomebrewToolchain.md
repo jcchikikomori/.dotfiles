@@ -26,6 +26,12 @@ the original motivation. On the stable-distro default (system) path,
 `dotfiles-ruby` also prints a one-line reminder that this option exists if
 you ever hit a native gem build error.
 
+## Containers
+
+`RUBY_INSTALL_METHOD=homebrew` is unavailable inside containers by default,
+because Homebrew installation is skipped there. To opt in, set
+`DOTFILES_ALLOW_HOMEBREW_IN_CONTAINER=1` in the container's environment.
+
 ## What it installs
 
 - Homebrew's own `ruby` formula (a prebuilt bottle).

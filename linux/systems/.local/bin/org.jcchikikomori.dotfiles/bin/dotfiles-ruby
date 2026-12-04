@@ -81,6 +81,7 @@ ensure_homebrew_ready() {
 
   if ! ensure_homebrew; then
     log "Homebrew still unavailable after installation."
+    log "Inside a container, Homebrew is skipped by default; set DOTFILES_ALLOW_HOMEBREW_IN_CONTAINER=1 to override."
     exit 1
   fi
 }

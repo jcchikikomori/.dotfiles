@@ -1,0 +1,79 @@
+#!/bin/sh
+
+# Sourced helper for container detection. Sourcing has no side effects and
+# must never fail the caller.
+
+dfc_in_container_at() {
+  root="${1:-}"
+
+  if [ -f "${root}/run/.containerenv" ]; then
+    return 0
+  fi
+  if [ -f "${root}/.dockerenv" ]; then
+    return 0
+  fi
+  if [ -r "${root}/proc/1/environ" ]; then
+    if tr '\000' '\n' < "${root}/proc/1/environ" 2>/dev/null | grep -q '^container=' 2>/dev/null; then
+      return 0
+    fi
+  fi
+
+  return 1
+}
+
+dfc_in_container() {
+  if [ "${DOTFILES_ALLOW_HOMEBREW_IN_CONTAINER:-}" = "1" ]; then
+    return 1
+  fi
+  if [ -n "${CI:-}" ] || [ -n "${GITHUB_ACTIONS:-}" ]; then
+    return 1
+  fi
+  if [ -n "${CONTAINER_ID:-}" ]; then
+    return 0
+  fi
+
+  dfc_in_container_at ""
+}
+
+dfc_strip_homebrew_path() {
+  PATH=$(
+    set -f
+    path_to_filter=${PATH-}
+    homebrew_home=${HOME:-}
+    homebrew_bin="${homebrew_home}/.linuxbrew/bin"
+    homebrew_sbin="${homebrew_home}/.linuxbrew/sbin"
+    first_entry=1
+
+    while :; do
+      case "$path_to_filter" in
+        *:*)
+          path_entry=${path_to_filter%%:*}
+          path_to_filter=${path_to_filter#*:}
+          has_more=1
+          ;;
+        *)
+          path_entry=$path_to_filter
+          has_more=0
+          ;;
+      esac
+
+      case "$path_entry" in
+        /home/linuxbrew/.linuxbrew/bin|/home/linuxbrew/.linuxbrew/sbin|"$homebrew_bin"|"$homebrew_sbin")
+          ;;
+        *)
+          if [ "$first_entry" -eq 1 ]; then
+            printf '%s' "$path_entry"
+            first_entry=0
+          else
+            printf ':%s' "$path_entry"
+          fi
+          ;;
+      esac
+
+      if [ "$has_more" -eq 0 ]; then
+        break
+      fi
+    done
+  )
+  export PATH
+}

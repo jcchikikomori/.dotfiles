@@ -61,6 +61,12 @@ More information regarding [virtualization & managing containers](docs/Virtualiz
 
 Same as Steam Deck's SteamOS, you needed to ensure that you have `distrobox` & `podman` installed either out-of-the-box or manually which is acceptable in some by putting layers on top of the base system (best example is Fedora Silverblue & Bazzite).
 
+Linuxbrew is not loaded or installed inside containers by default: the host
+installation is shared through the mounted home directory and may not work
+with the container's system libraries. To opt in, set
+`DOTFILES_ALLOW_HOMEBREW_IN_CONTAINER=1` in the container environment (for
+example, with `distrobox create --env DOTFILES_ALLOW_HOMEBREW_IN_CONTAINER=1`).
+
 ## Installation
 
 ### Setup Instructions

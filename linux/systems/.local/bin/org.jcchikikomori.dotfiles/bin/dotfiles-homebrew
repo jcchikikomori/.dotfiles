@@ -17,8 +17,13 @@ script_dir() {
 
 SCRIPT_DIR=$(script_dir)
 . "$SCRIPT_DIR/dotfiles-steamos-readonly"
+. "$SCRIPT_DIR/dotfiles-lib-container"
 
 if [ "$1" = "install" ]; then
+  if dfc_in_container; then
+    echo "Homebrew skipped: running in a container. Set DOTFILES_ALLOW_HOMEBREW_IN_CONTAINER=1 to override."
+    exit 0
+  fi
   require_writeable_rootfs || exit 1
   if [ -x "/bin/bash" ]; then
     echo "Installing Homebrew (Linuxbrew)..."
@@ -28,6 +33,10 @@ if [ "$1" = "install" ]; then
     exit 1
   fi
 elif [ "$1" = "update" ]; then
+  if dfc_in_container; then
+    echo "Homebrew update skipped: running in a container. Set DOTFILES_ALLOW_HOMEBREW_IN_CONTAINER=1 to override."
+    exit 0
+  fi
   if command -v brew >/dev/null 2>&1; then
     brew update
   elif [ -x "/home/linuxbrew/.linuxbrew/bin/brew" ]; then

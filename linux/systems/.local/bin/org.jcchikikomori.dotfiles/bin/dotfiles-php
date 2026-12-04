@@ -49,6 +49,7 @@ if [ "$1" = "install" ]; then
   fi
   if ! command -v brew >/dev/null 2>&1; then
     echo "Homebrew installation failed or brew not in PATH." >&2
+    echo "Inside a container, Homebrew is skipped by default; set DOTFILES_ALLOW_HOMEBREW_IN_CONTAINER=1 to override." >&2
     exit 1
   fi
   export HOMEBREW_NO_ANALYTICS=1
